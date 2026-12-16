@@ -159,6 +159,48 @@ results = [
 
         self.assertEqual(query.execute()["rows"].tolist(), [2])
 
+    # @feature query.summarize-aggregations
+    def test_a_row_count_includes_rows_whose_first_column_is_null(self):
+        """It once counted the first column, so a row with no email was left out."""
+
+        def measure(name, expression):
+            return {
+                "measure_name": name,
+                "data_type": "Integer",
+                "expression": {"type": "expression", "expression": expression},
+            }
+
+        query = self.build_query(
+            [
+                {
+                    "type": "code",
+                    "code": """
+results = [
+    {"email": "a@example.com", "status": "Open"},
+    {"email": None, "status": "Open"},
+    {"email": None, "status": "Open"},
+    {"email": "b@example.com", "status": "Closed"},
+    {"email": None, "status": "Closed"},
+]
+""",
+                },
+                {
+                    "type": "summarize",
+                    "measures": [
+                        {"measure_name": "rows", "column_name": "count", "aggregation": "count"},
+                        measure("count", "count()"),
+                        measure("count_if", "count_if(status == 'Open')"),
+                        measure("emails", "count(email)"),
+                    ],
+                    "dimensions": [],
+                },
+            ]
+        )
+
+        self.assertEqual(
+            query.execute().to_dict("records"), [{"rows": 5, "count": 5, "count_if": 3, "emails": 2}]
+        )
+
 
 class TestIbisPivotWider(IbisQueryBuilderTestCase):
     def pivot_totals(self, sales, max_column_values):

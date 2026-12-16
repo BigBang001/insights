@@ -185,7 +185,7 @@ class TestExpressionIsolation(UnitTestCase):
 
     # @feature query.expression-cannot-reach-files
     def test_functions_read_a_column_named_like_a_table_method_as_a_column(self):
-        from insights.insights.doctype.insights_data_source_v3.ibis.functions import count, get_retention_data
+        from insights.insights.doctype.insights_data_source_v3.ibis.functions import get_retention_data
 
         previous = frappe.flags.current_ibis_query
         self.addCleanup(setattr, frappe.flags, "current_ibis_query", previous)
@@ -193,7 +193,6 @@ class TestExpressionIsolation(UnitTestCase):
             {"execute": [datetime.date(2026, 1, 1), datetime.date(2026, 1, 2)], "sql": ["u1", "u1"]}
         )
 
-        self.assertEqual(count().op().arg.name, "execute")
         retention = get_retention_data("execute", "sql", "day")
         self.assertIn("retention", retention.columns)
 

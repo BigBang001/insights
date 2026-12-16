@@ -1666,9 +1666,7 @@ class IbisQueryBuilder:
 
     def translate_measure(self, measure):
         if measure.column_name == "count" and measure.aggregation == "count":
-            first_column = self.query.columns[0]
-            first_column = self.query[first_column]
-            return first_column.count().name(measure.measure_name)
+            return self.query.count().name(measure.measure_name)
 
         if "expression" in measure:
             column = self.evaluate_expression(measure.expression.expression, name=measure.measure_name)

@@ -26,7 +26,7 @@ def count(
     """
     def count(column=None, where=None)
 
-    Count the number of non-null values in a column.
+    Count the number of non-null values in a column, or the number of rows when no column is given.
 
     Examples:
     - count()
@@ -36,9 +36,8 @@ def count(
     """
 
     if column is None:
-        query = frappe.flags.current_ibis_query
-        column = query.columns[0]
-        column = query[column]
+        # the table counts its rows, where a column would leave out its nulls
+        column = frappe.flags.current_ibis_query
 
     if group_by is not None:
         return column.count(where=where).over(group_by=group_by, order_by=order_by)
